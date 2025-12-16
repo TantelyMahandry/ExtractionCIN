@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Recherche Faciale{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Recherche par Reconnaissance Faciale</h1>
+    <p class="page-subtitle">Téléchargez une photo pour rechercher une correspondance dans la base de données</p>
+</div>
+
+<div class="container">
+    {% if not search_performed %}
+    <!-- Upload Form -->
+    <div class="face-search-container">
+        <form action="{{ url_for('face_search') }}" method="POST" enctype="multipart/form-data" class="face-search-form"
+            id="faceSearchForm">
+            <div class="upload-zone large" id="faceUploadZone">
+                <input type="file" name="search_image" id="searchImage" accept="image/*" required hidden>
+                <label for="searchImage" class="upload-label">
+                    <div class="upload-icon large">👤</div>
+                    <div class="upload-preview" id="facePreview"></div>
+                    <h3 class="upload-title">Téléchargez une photo</h3>
+                    <p class="upload-hint">Cliquez ou glissez-déposez une image contenant un visage</p>
+                    <span class="upload-formats">PNG, JPG, JPEG, WebP</span>
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg" id="searchBtn">
+                    <span class="btn-icon">🔍</span>
+                    <span class="btn-text">Rechercher</span>
+                    <span class="btn-loading" style="display:none;">
+                        <span class="spinner"></span>
+                        Analyse en cours...
+                    </span>
+                </button>
+            </div>
+        </form>
+
+        <div class="face-search-info">
+            <h3>💡 Conseils pour de meilleurs résultats</h3>
+            <ul>
+                <li>Utilisez une photo de face, bien éclairée</li>
+                <li>Évitez les photos avec lunettes de soleil ou masques</li>
+                <li>La photo doit montrer clairement le visage</li>
+                <li>Une résolution minimale de 200x200 pixels est recommandée</li>
+            </ul>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Search Results -->
+    <div class="search-results">
+        <div class="results-header">
+            <div class="search-image-preview">
+                <img src="{{ url_for('static', filename=search_url) }}" alt="Image recherchée" class="searched-image">
+            </div>
+            <div class="results-summary">
+                <h2>Résultat de la recherche</h2>
+                <p>
+                    {% if best_match %}
+                    <strong>Meilleure correspondance</strong> trouvée
+                    sur <strong>{{ total_checked }}</strong> enregistrement(s) analysé(s)
+                    {% else %}
+                    <strong>Aucune correspondance</strong> trouvée
+                    sur <strong>{{ total_checked }}</strong> enregistrement(s) analysé(s)
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('face_search') }}" class="btn btn-outline">
+                    <span class="btn-icon">🔄</span>
+                    Nouvelle recherche
+                </a>
+            </div>
+        </div>
+
+        {% if best_match %}
+        <div class="matches-grid">
+            <div class="match-card {% if best_match.similarity >= 80 %}high-match{% elif best_match.similarity >= 60 %}medium-match{% else %}low-match{% endif %}">
+                <div class="match-score">
+                    <div class="score-circle">
+                        <svg viewBox="0 0 36 36" class="score-svg">
+                            <path class="score-bg" d="M18 2.0845
+                                   a 15.9155 15.9155 0 0 1 0 31.831
+                                   a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#eee" stroke-width="3" />
+                            <path class="score-fill" d="M18 2.0845
+                                   a 15.9155 15.9155 0 0 1 0 31.831
+                                   a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3"
+                                stroke-dasharray="{{ best_match.similarity }}, 100" />
+                        </svg>
+                        <span class="score-value">{{ best_match.similarity }}%</span>
+                    </div>
+                    <span class="score-label">Similarité</span>
+                </div>
+
+                <div class="match-photo">
+                    {% if best_match.photo_path %}
+                        {# Extraire uniquement le nom du fichier #}
+                        {% set filename = best_match.photo_path %}
+                        {% if 'faces/' in filename %}
+                            {% set filename = filename.split('faces/')[-1] %}
+                        {% endif %}
+                        {% if '\\' in filename %}
+                            {% set filename = filename.split('\\')[-1] %}
+                        {% endif %}
+                        
+                        <img src="{{ url_for('static', filename='uploads/faces/' + filename) }}"
+                            alt="Photo" class="table-photo"
+                            onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIGZpbGw9IiNlZWVlZWUiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE1IiByPSI1IiBmaWxsPSIjY2NjIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIyNSIgcj0iOCIgZmlsbD0iI2NjYyIvPjwvc3ZnPgo='">
+                    {% else %}
+                        <div class="no-photo">👤</div>
+                    {% endif %}
+                </div>
+
+                <div class="match-info">
+                    <h3 class="match-name">{{ best_match.name }} {{ best_match.first_name }}</h3>
+                    <div class="match-details">
+                        <div class="match-detail">
+                            <span class="detail-icon">🪪</span>
+                            <span>{{ best_match.cin_number }}</span>
+                        </div>
+                        {% if best_match.profession %}
+                        <div class="match-detail">
+                            <span class="detail-icon">💼</span>
+                            <span>{{ best_match.profession }}</span>
+                        </div>
+                        {% endif %}
+                        {% if best_match.birth_date %}
+                        <div class="match-detail">
+                            <span class="detail-icon">🎂</span>
+                            <span>{{ best_match.birth_date }}</span>
+                        </div>
+                        {% endif %}
+                        {% if best_match.address %}
+                        <div class="match-detail">
+                            <span class="detail-icon">📍</span>
+                            <span>{{ best_match.address }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="match-actions">
+                    <a href="{{ url_for('view_registration', id=best_match.id) }}" class="btn btn-primary btn-sm">
+                        Voir les détails
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="no-results">
+            <div class="no-results-icon">🔍</div>
+            <h3>Aucune correspondance trouvée</h3>
+            <p>Aucun visage correspondant n'a été trouvé dans la base de données.</p>
+            <p>Essayez avec une photo plus claire ou sous un angle différent.</p>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Form submission loading state
+        const form = document.getElementById('faceSearchForm');
+        if (form) {
+            form.addEventListener('submit', function () {
+                const btn = document.getElementById('searchBtn');
+                btn.querySelector('.btn-text').style.display = 'none';
+                btn.querySelector('.btn-icon').style.display = 'none';
+                btn.querySelector('.btn-loading').style.display = 'inline-flex';
+                btn.disabled = true;
+            });
+        }
+    });
+</script>
+{% endblock %}

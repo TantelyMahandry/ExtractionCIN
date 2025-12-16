@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ registration.name }} {{ registration.first_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{{ url_for('registrations') }}" class="back-link">← Retour à la liste</a>
+    <h1 class="page-title">Détails de l'enregistrement</h1>
+</div>
+
+<div class="container">
+    <div class="registration-detail">
+        <div class="detail-sidebar">
+            {% if registration.photo_path %}
+                {# Nettoyer le chemin pour la photo #}
+                {% set photo_clean = registration.photo_path.replace('\\', '/') %}
+                {% set photo_filename = photo_clean.split('/')[-1] %}
+                
+                <div class="detail-photo">
+                    <img src="{{ url_for('static', filename='uploads/faces/' + photo_filename) }}"
+                        alt="Photo CIN" onerror='this.parentElement.innerHTML="<div class=\"no-photo-xlarge\">👤</div>"'>
+                </div>
+            {% else %}
+                <div class="no-photo-xlarge">👤</div>
+            {% endif %}
+
+            <div class="detail-name">
+                <h2>{{ registration.name }}</h2>
+                <p>{{ registration.first_name }}</p>
+            </div>
+
+            <div class="detail-cin">
+                <span class="cin-label">N° CIN</span>
+                <span class="cin-value">{{ registration.cin_number }}</span>
+            </div>
+        </div>
+
+        <div class="detail-main">
+            <div class="detail-cards">
+                <div class="detail-card">
+                    <h3>📋 Informations Personnelles</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="item-label">Nom complet</span>
+                            <span class="item-value">{{ registration.name }} {{ registration.first_name }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-label">Date de naissance</span>
+                            <span class="item-value">{{ registration.birth_date or '-' }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-label">Lieu de naissance</span>
+                            <span class="item-value">{{ registration.birth_place or '-' }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-label">Profession</span>
+                            <span class="item-value">{{ registration.profession or '-' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-card">
+                    <h3>📍 Adresse</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="item-label">Adresse (FONENANA)</span>
+                            <span class="item-value">{{ registration.address or '-' }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-label">Arrondissement</span>
+                            <span class="item-value">{{ registration.district or '-' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-card">
+                    <h3>👨‍👩‍👦 Filiation</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="item-label">Père (RAY NITERAKA)</span>
+                            <span class="item-value">{{ registration.father_name or '-' }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-label">Mère (RENY NITERAKA)</span>
+                            <span class="item-value">{{ registration.mother_name or '-' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-card">
+                    <h3>📝 Émission de la Carte</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="item-label">N° de la carte</span>
+                            <span class="item-value">{{ registration.card_number or '-' }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-label">Date d'émission</span>
+                            <span class="item-value">{{ registration.issue_date or '-' }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-label">Lieu d'émission</span>
+                            <span class="item-value">{{ registration.issue_place or '-' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if registration.duplication_date or registration.duplication_place %}
+                <div class="detail-card">
+                    <h3>📋 Duplicata</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="item-label">Date de duplication</span>
+                            <span class="item-value">{{ registration.duplication_date or '-' }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="item-label">Lieu de duplication</span>
+                            <span class="item-value">{{ registration.duplication_place or '-' }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- CIN Images -->
+            {% if registration.front_image_path or registration.back_image_path %}
+            <div class="cin-images">
+                <h3>🖼️ Images de la CIN</h3>
+                <div class="images-row">
+                    {% if registration.front_image_path %}
+                    <div class="cin-image-wrapper">
+                        <span class="image-label">Recto</span>
+                        <img src="{{ url_for('static', filename='uploads/' + registration.front_image_path.split('/')[-1]) }}"
+                            alt="Recto CIN" class="cin-image" onerror="this.parentElement.style.display='none'">
+                    </div>
+                    {% endif %}
+                    {% if registration.back_image_path %}
+                    <div class="cin-image-wrapper">
+                        <span class="image-label">Verso</span>
+                        <img src="{{ url_for('static', filename='uploads/' + registration.back_image_path.split('/')[-1]) }}"
+                            alt="Verso CIN" class="cin-image" onerror="this.parentElement.style.display='none'">
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

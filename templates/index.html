@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-background">
+        <div class="hero-shape hero-shape-1"></div>
+        <div class="hero-shape hero-shape-2"></div>
+        <div class="hero-shape hero-shape-3"></div>
+    </div>
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <span class="title-line">Extraction</span>
+            <span class="title-line gradient-text">Intelligente</span>
+            <span class="title-line">de CIN</span>
+        </h1>
+        <p class="hero-subtitle">
+            Numérisez vos cartes d'identité nationales malgaches avec l'intelligence artificielle.
+            Extraction automatique, reconnaissance faciale et gestion sécurisée.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('extract') }}" class="btn btn-primary btn-lg">
+                <span class="btn-icon">📄</span>
+                Commencer l'extraction
+            </a>
+            <a href="{{ url_for('registrations') }}" class="btn btn-outline btn-lg">
+                <span class="btn-icon">📋</span>
+                Voir les registres
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-value" data-count="{{ total_registrations }}">{{ total_registrations }}</div>
+                <div class="stat-label">Enregistrements</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🤖</div>
+                <div class="stat-value">AI</div>
+                <div class="stat-label">Groq Vision</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔒</div>
+                <div class="stat-value">100%</div>
+                <div class="stat-label">Sécurisé</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-value">&lt;5s</div>
+                <div class="stat-label">Extraction</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <h2 class="section-title">Fonctionnalités</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <span class="feature-icon">📷</span>
+                </div>
+                <h3 class="feature-title">Extraction OCR</h3>
+                <p class="feature-description">
+                    Téléchargez les deux côtés de votre CIN et notre IA Groq Vision extraira
+                    automatiquement toutes les informations.
+                </p>
+                <a href="{{ url_for('extract') }}" class="feature-link">
+                    Essayer maintenant →
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <span class="feature-icon">🔍</span>
+                </div>
+                <h3 class="feature-title">Recherche Avancée</h3>
+                <p class="feature-description">
+                    Recherchez instantanément dans votre base de données par nom, numéro CIN,
+                    profession ou adresse.
+                </p>
+                <a href="{{ url_for('registrations') }}" class="feature-link">
+                    Parcourir les registres →
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <span class="feature-icon">👤</span>
+                </div>
+                <h3 class="feature-title">Reconnaissance Faciale</h3>
+                <p class="feature-description">
+                    Identifiez une personne en téléchargeant simplement sa photo.
+                    Notre système comparera avec la base de données.
+                </p>
+                <a href="{{ url_for('face_search') }}" class="feature-link">
+                    Recherche faciale →
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="howto-section">
+    <div class="container">
+        <h2 class="section-title">Comment ça marche ?</h2>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h3 class="step-title">Téléchargez</h3>
+                <p class="step-description">
+                    Importez les images recto et verso de la carte d'identité nationale.
+                </p>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h3 class="step-title">Extraction</h3>
+                <p class="step-description">
+                    L'IA analyse les images et extrait automatiquement toutes les données.
+                </p>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h3 class="step-title">Vérifiez</h3>
+                <p class="step-description">
+                    Vérifiez les informations extraites et apportez des corrections si nécessaire.
+                </p>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step-card">
+                <div class="step-number">4</div>
+                <h3 class="step-title">Sauvegardez</h3>
+                <p class="step-description">
+                    Enregistrez les données dans la base de données sécurisée.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

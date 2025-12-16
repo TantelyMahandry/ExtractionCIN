@@ -1,0 +1,22 @@
+﻿# SECRETS
+.env
+env
+
+# DATABASE
+*.db
+cin_database.db
+
+# PYTHON CACHE
+__pycache__/
+*.pyc
+
+# UPLOADS
+static/uploads/
+
+# VIRTUAL ENVIRONMENTS
+venv/
+env/
+
+# SYSTEM
+.DS_Store
+Thumbs.db

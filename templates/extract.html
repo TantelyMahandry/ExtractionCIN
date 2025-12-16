@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block title %}Extraction CIN{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Extraction de CIN</h1>
+    <p class="page-subtitle">Téléchargez les deux côtés de la carte d'identité nationale pour extraire les informations
+    </p>
+</div>
+
+<div class="container">
+    {% if not extracted_data %}
+    <!-- Upload Form -->
+    <form action="{{ url_for('extract') }}" method="POST" enctype="multipart/form-data" class="extract-form"
+        id="extractForm">
+        <div class="upload-grid">
+            <!-- Front Image Upload -->
+            <div class="upload-zone" id="frontZone">
+                <input type="file" name="front_image" id="frontImage" accept="image/*" required hidden>
+                <label for="frontImage" class="upload-label">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-preview" id="frontPreview"></div>
+                    <h3 class="upload-title">Recto (Face avant)</h3>
+                    <p class="upload-hint">Cliquez ou glissez-déposez l'image du recto</p>
+                    <span class="upload-formats">PNG, JPG, JPEG, WebP</span>
+                </label>
+            </div>
+
+            <!-- Back Image Upload -->
+            <div class="upload-zone" id="backZone">
+                <input type="file" name="back_image" id="backImage" accept="image/*" required hidden>
+                <label for="backImage" class="upload-label">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-preview" id="backPreview"></div>
+                    <h3 class="upload-title">Verso (Face arrière)</h3>
+                    <p class="upload-hint">Cliquez ou glissez-déposez l'image du verso</p>
+                    <span class="upload-formats">PNG, JPG, JPEG, WebP</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="extractBtn">
+                <span class="btn-text">Extraire les informations</span>
+                <span class="btn-loading" style="display:none;">
+                    <span class="spinner"></span>
+                    Extraction en cours...
+                </span>
+            </button>
+        </div>
+    </form>
+
+    {% else %}
+    <!-- Extracted Data Display -->
+    <div class="extraction-results">
+        <div class="results-header">
+            <h2 class="results-title">✅ Informations Extraites</h2>
+            <p class="results-subtitle">Vérifiez et corrigez les données avant de sauvegarder</p>
+        </div>
+
+        <div class="results-grid">
+            <!-- Images Preview -->
+            <div class="images-preview">
+                <div class="preview-card">
+                    <h4>Recto</h4>
+                    <img src="{{ url_for('static', filename=front_url) }}" alt="Recto CIN" class="preview-image">
+                </div>
+                <div class="preview-card">
+                    <h4>Verso</h4>
+                    <img src="{{ url_for('static', filename=back_url) }}" alt="Verso CIN" class="preview-image">
+                </div>
+                {% if photo_url %}
+                <div class="preview-card face-preview">
+                    <h4>Photo Extraite</h4>
+                    <img src="{{ url_for('static', filename=photo_url) }}" alt="Photo CIN"
+                        class="preview-image face-image">
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Data Form -->
+            <form action="{{ url_for('save_registration') }}" method="POST" class="data-form">
+                <input type="hidden" name="front_path" value="{{ front_path }}">
+                <input type="hidden" name="back_path" value="{{ back_path }}">
+                <input type="hidden" name="photo_path" value="{{ photo_path or '' }}">
+                <input type="hidden" name="face_encoding" value="{{ face_encoding | tojson if face_encoding else '' }}">
+
+                <div class="form-section">
+                    <h3 class="section-heading">📋 Informations du Recto</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="cin_number">Numéro CIN (LAHARANA)</label>
+                            <input type="text" id="cin_number" name="cin_number"
+                                value="{{ extracted_data.cin_number or '' }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="name">Nom (ANARANA)</label>
+                            <input type="text" id="name" name="name" value="{{ extracted_data.name or '' }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="first_name">Prénom (FANAMPIN' ANARANA)</label>
+                            <input type="text" id="first_name" name="first_name"
+                                value="{{ extracted_data.first_name or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="birth_date">Date de naissance</label>
+                            <input type="text" id="birth_date" name="birth_date"
+                                value="{{ extracted_data.birth_date or '' }}">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="birth_place">Lieu de naissance (TAO)</label>
+                            <input type="text" id="birth_place" name="birth_place"
+                                value="{{ extracted_data.birth_place or '' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-heading">📋 Informations du Verso</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="card_number">N° Carte</label>
+                            <input type="text" id="card_number" name="card_number"
+                                value="{{ extracted_data.card_number or '' }}">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="address">Adresse (FONENANA)</label>
+                            <input type="text" id="address" name="address" value="{{ extracted_data.address or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="district">Arrondissement (BORIBORITANY)</label>
+                            <input type="text" id="district" name="district"
+                                value="{{ extracted_data.district or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="profession">Profession (ASA ATAO)</label>
+                            <input type="text" id="profession" name="profession"
+                                value="{{ extracted_data.profession or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="father_name">Nom du père</label>
+                            <input type="text" id="father_name" name="father_name"
+                                value="{{ extracted_data.father_name or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="mother_name">Nom de la mère</label>
+                            <input type="text" id="mother_name" name="mother_name"
+                                value="{{ extracted_data.mother_name or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="issue_date">Date d'émission</label>
+                            <input type="text" id="issue_date" name="issue_date"
+                                value="{{ extracted_data.issue_date or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="issue_place">Lieu d'émission</label>
+                            <input type="text" id="issue_place" name="issue_place"
+                                value="{{ extracted_data.issue_place or '' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-heading">📋 Duplicata (Optionnel)</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="duplication_date">Date de duplication</label>
+                            <input type="text" id="duplication_date" name="duplication_date" placeholder="Facultatif">
+                        </div>
+                        <div class="form-group">
+                            <label for="duplication_place">Lieu de duplication</label>
+                            <input type="text" id="duplication_place" name="duplication_place" placeholder="Facultatif">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ url_for('extract') }}" class="btn btn-outline">
+                        <span class="btn-icon">🔄</span>
+                        Nouvelle extraction
+                    </a>
+                    <button type="submit" class="btn btn-success btn-lg">
+                        Sauvegarder
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Form submission loading state
+        const extractForm = document.getElementById('extractForm');
+        if (extractForm) {
+            extractForm.addEventListener('submit', function () {
+                const btn = document.getElementById('extractBtn');
+                btn.querySelector('.btn-text').style.display = 'none';
+                btn.querySelector('.btn-icon').style.display = 'none';
+                btn.querySelector('.btn-loading').style.display = 'inline-flex';
+                btn.disabled = true;
+            });
+        }
+    });
+</script>
+{% endblock %}
